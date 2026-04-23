@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lanchonete - Fazer Pedido</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --primary: #f97316;
+    --primary-dark: #ea580c;
+    --text: #0f172a;
+    --text-light: #475569;
+    --border: #e2e8f0;
+    --danger: #ef4444;
+    --success: #10b981;
+    --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  }
+
+  body.dark {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --text-light: #cbd5e1;
+    --border: #334155;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 30px;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 1rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toggle-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    font-size: 1.4rem;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 40px;
+    color: white;
+  }
+
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 1.25rem;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+
+  .card h3 {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-left: 4px solid var(--primary);
+    padding-left: 12px;
+  }
+
+  input, select, button {
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 6px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(249,115,22,0.2);
+  }
+
+  button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.15s;
+  }
+
+  button:hover {
+    background: var(--primary-dark);
+    transform: scale(0.98);
+  }
+
+  .flex-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .flex-btns button {
+    flex: 1;
+  }
+
+  .produto-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .produto-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .produto-nome {
+    font-weight: 600;
+  }
+
+  .produto-preco {
+    font-size: 0.8rem;
+    color: var(--primary);
+    font-weight: bold;
+  }
+
+  .produto-categoria {
+    font-size: 0.7rem;
+    background: var(--border);
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .item-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .item-actions button {
+    width: auto;
+    padding: 6px 10px;
+    margin: 0;
+    font-size: 0.8rem;
+  }
+
+  .pedido-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .total-section {
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 2px dashed var(--border);
+    font-size: 1.3rem;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .historico-item {
+    background: var(--bg);
+    padding: 10px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .empty-message {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-light);
+    font-style: italic;
+  }
+
+  .stats {
+    background: var(--primary);
+    color: white;
+    border-radius: 16px;
+    padding: 10px 15px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+  }
+
+  @media (max-width: 480px) {
+    .container {
+      padding: 0.75rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍔 Lanchonete App</h1>
+  <button class="toggle-btn" onclick="toggleDark()">🌙</button>
+</header>
+
+<div class="container">
+  <!-- Cadastro Produto -->
+  <div class="card">
+    <h3>➕ Cadastrar Produto</h3>
+    <input type="text" id="nome" placeholder="Nome do produto" autocomplete="off">
+    <input type="number" id="preco" placeholder="Preço (MZN)" step="0.5" autocomplete="off">
+    <input type="text" id="categoria" placeholder="Categoria" autocomplete="off">
+    <button onclick="addProduto()">💾 Salvar Produto</button>
+  </div>
+
+  <!-- Lista de Produtos -->
+  <div class="card">
+    <h3>📋 Cardápio</h3>
+    <input type="text" id="filtro" placeholder="🔍 Filtrar..." onkeyup="renderProdutos()">
+    <div id="listaProdutos"></div>
+    <div class="stats" id="statsProdutos"></div>
+  </div>
+
+  <!-- Pedido Atual -->
+  <div class="card">
+    <h3>🧾 Pedido Atual</h3>
+    <div class="flex-btns">
+      <select id="selectProduto"></select>
+      <button onclick="addItemPedido()">➕ Adicionar</button>
+    </div>
+    <div id="itensPedido"></div>
+    <div class="total-section">
+      <span>💰 TOTAL</span>
+      <span id="total">0.00 MZN</span>
+    </div>
+    <div class="flex-btns" style="margin-top: 12px;">
+      <button onclick="finalizarPedido()" style="background: var(--success);">✅ Finalizar Pedido</button>
+      <button onclick="limparPedidoAtual()" style="background: var(--danger);">🗑️ Limpar</button>
+    </div>
+  </div>
+
+  <!-- Histórico -->
+  <div class="card">
+    <h3>📜 Histórico de Pedidos</h3>
+    <div id="historico"></div>
+  </div>
+</div>
+
+<script>
+  // Dados
+  let produtos = JSON.parse(localStorage.getItem("produtos_v2")) || [];
+  let pedidos = JSON.parse(localStorage.getItem("pedidos_v2")) || [];
+  let pedidoAtual = [];
+
+  // Salvar dados
+  function saveProdutos() {
+    localStorage.setItem("produtos_v2", JSON.stringify(produtos));
+  }
+  function savePedidos() {
+    localStorage.setItem("pedidos_v2", JSON.stringify(pedidos));
+  }
+
+  // Produtos
+  function addProduto() {
+    let nome = document.getElementById("nome").value.trim();
+    let preco = parseFloat(document.getElementById("preco").value);
+    let categoria = document.getElementById("categoria").value.trim();
+
+    if (!nome || isNaN(preco) || preco <= 0) {
+      alert("❌ Preencha nome e preço válido");
+      return;
+    }
+    if (categoria === "") categoria = "Geral";
+
+    produtos.push({
+      id: Date.now(),
+      nome: nome,
+      preco: preco,
+      categoria: categoria
+    });
+    saveProdutos();
+    document.getElementById("nome").value = "";
+    document.getElementById("preco").value = "";
+    document.getElementById("categoria").value = "";
+    renderProdutos();
+    renderSelect();
+    atualizarStats();
+  }
+
+  function renderProdutos() {
+    let filtro = document.getElementById("filtro").value.toLowerCase();
+    let div = document.getElementById("listaProdutos");
+    if (!div) return;
+
+    let filtered = produtos.filter(p => 
+      p.nome.toLowerCase().includes(filtro) || 
+      (p.categoria && p.categoria.toLowerCase().includes(filtro))
+    );
+
+    if (filtered.length === 0) {
+      div.innerHTML = `<div class="empty-message">🍽️ Nenhum produto encontrado</div>`;
+      return;
+    }
+
+    div.innerHTML = "";
+    filtered.forEach(p => {
+      div.innerHTML += `
+        <div class="produto-item">
+          <div class="produto-info">
+            <span class="produto-nome">${escapeHtml(p.nome)}</span>
+            <div>
+              <span class="produto-preco">${p.preco.toFixed(2)} MZN</span>
+              ${p.categoria ? `<span class="produto-categoria"> ${escapeHtml(p.categoria)}</span>` : ""}
+            </div>
+          </div>
+          <div class="item-actions">
+            <button onclick="editarProduto(${p.id})">✏️</button>
+            <button onclick="deleteProduto(${p.id})" style="background: var(--danger);">🗑️</button>
+          </div>
+        </div>
+      `;
+    });
+    atualizarStats();
+  }
+
+  function deleteProduto(id) {
+    if (confirm("Remover este produto?")) {
+      produtos = produtos.filter(p => p.id !== id);
+      saveProdutos();
+      renderProdutos();
+      renderSelect();
+      atualizarStats();
+    }
+  }
+
+  function editarProduto(id) {
+    let produto = produtos.find(p => p.id === id);
+    if (!produto) return;
+    let novoNome = prompt("Novo nome:", produto.nome);
+    if (novoNome && novoNome.trim()) produto.nome = novoNome.trim();
+    let novoPreco = prompt("Novo preço:", produto.preco);
+    if (novoPreco && !isNaN(parseFloat(novoPreco)) && parseFloat(novoPreco) > 0) produto.preco = parseFloat(novoPreco);
+    let novaCategoria = prompt("Nova categoria:", produto.categoria);
+    if (novaCategoria !== null) produto.categoria = novaCategoria.trim() || "Geral";
+    saveProdutos();
+    renderProdutos();
+    renderSelect();
+  }
+
+  function atualizarStats() {
+    const statsDiv = document.getElementById("statsProdutos");
+    if (statsDiv) {
+      statsDiv.innerHTML = `📦 Total: ${produtos.length} produtos`;
+    }
+  }
+
+  // Pedido
+  function renderSelect() {
+    let select = document.getElementById("selectProduto");
+    if (!select) return;
+    select.innerHTML = "";
+    if (produtos.length === 0) {
+      select.innerHTML = '<option disabled>Nenhum produto</option>';
+      return;
+    }
+    produtos.forEach(p => {
+      select.innerHTML += `<option value="${p.id}">${p.nome} - ${p.preco.toFixed(2)} MZN</option>`;
+    });
+  }
+
+  function addItemPedido() {
+    if (produtos.length === 0) {
+      alert("Cadastre produtos primeiro!");
+      return;
+    }
+    let select = document.getElementById("selectProduto");
+    let selectedId = parseInt(select.value);
+    let produto = produtos.find(p => p.id === selectedId);
+    if (produto) {
+      pedidoAtual.push({ ...produto });
+      renderPedido();
+    }
+  }
+
+  function renderPedido() {
+    let div = document.getElementById("itensPedido");
+    if (!div) return;
+    if (pedidoAtual.length === 0) {
+      div.innerHTML = `<div class="empty-message">🛒 Nenhum item adicionado</div>`;
+      document.getElementById("total").innerText = "0.00 MZN";
+      return;
+    }
+    div.innerHTML = "";
+    let total = 0;
+    pedidoAtual.forEach((item, index) => {
+      total += item.preco;
+      div.innerHTML += `
+        <div class="pedido-item">
+          <div>
+            <strong>${escapeHtml(item.nome)}</strong><br>
+            <span style="font-size: 0.8rem;">${item.preco.toFixed(2)} MZN</span>
+          </div>
+          <button onclick="removerItemPedido(${index})" style="width: auto; background: var(--danger); padding: 6px 12px;">Remover</button>
+        </div>
+      `;
+    });
+    document.getElementById("total").innerText = total.toFixed(2) + " MZN";
+  }
+
+  function removerItemPedido(index) {
+    pedidoAtual.splice(index, 1);
+    renderPedido();
+  }
+
+  function limparPedidoAtual() {
+    if (pedidoAtual.length > 0 && confirm("Limpar todos os itens?")) {
+      pedidoAtual = [];
+      renderPedido();
+    }
+  }
+
+  // NOTIFICAR ADMIN - FUNÇÃO PRINCIPAL
+  function notificarAdminNovoPedido(pedido) {
+    // Envia o pedido para o painel do administrador via localStorage
+    localStorage.setItem("novo_pedido_lanchonete", JSON.stringify(pedido));
+    // Dispara evento storage manualmente
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'novo_pedido_lanchonete',
+      newValue: JSON.stringify(pedido)
+    }));
+    console.log("📨 Pedido enviado para o administrador!");
+  }
+
+  function finalizarPedido() {
+    if (pedidoAtual.length === 0) {
+      alert("⚠️ Adicione itens ao pedido!");
+      return;
+    }
+
+    const totalPedido = pedidoAtual.reduce((sum, i) => sum + i.preco, 0);
+    const novoPedido = {
+      id: Date.now(),
+      itens: pedidoAtual.map(item => ({ 
+        nome: item.nome, 
+        preco: item.preco, 
+        categoria: item.categoria 
+      })),
+      total: totalPedido,
+      data: new Date().toLocaleString(),
+      resumo: `${pedidoAtual.length} itens`
+    };
+
+    pedidos.unshift(novoPedido);
+    savePedidos();
+    
+    // 🔔 ENVIA NOTIFICAÇÃO PARA O ADMIN
+    notificarAdminNovoPedido(novoPedido);
+
+    pedidoAtual = [];
+    renderPedido();
+    renderHistorico();
+    
+    alert(`✅ Pedido #${novoPedido.id} finalizado! Total: ${totalPedido.toFixed(2)} MZN\n📢 Administrador foi notificado!`);
+  }
+
+  // Histórico
+  function renderHistorico() {
+    let div = document.getElementById("historico");
+    if (!div) return;
+    if (pedidos.length === 0) {
+      div.innerHTML = `<div class="empty-message">📭 Nenhum pedido realizado</div>`;
+      return;
+    }
+    div.innerHTML = "";
+    pedidos.forEach(ped => {
+      div.innerHTML += `
+        <div class="historico-item">
+          <div>
+            <strong>${ped.data}</strong><br>
+            <span>💰 ${ped.total.toFixed(2)} MZN | 🧾 ${ped.itens.length} itens</span>
+          </div>
+          <button onclick="detalharPedido(${ped.id})" style="width: auto; padding: 6px 12px;">🔍</button>
+        </div>
+      `;
+    });
+  }
+
+  function detalharPedido(id) {
+    const pedido = pedidos.find(p => p.id === id);
+    if (!pedido) return;
+    let itensTexto = pedido.itens.map(i => `- ${i.nome} (${i.preco.toFixed(2)} MZN)`).join("\n");
+    alert(`📋 Pedido #${pedido.id}\nData: ${pedido.data}\nTotal: ${pedido.total.toFixed(2)} MZN\n\nItens:\n${itensTexto}`);
+  }
+
+  // Dark mode
+  function toggleDark() {
+    document.body.classList.toggle("dark");
+    const isDark = document.body.classList.contains("dark");
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+    const btn = document.querySelector(".toggle-btn");
+    if (btn) btn.textContent = isDark ? "☀️" : "🌙";
+  }
+
+  function loadTheme() {
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark") {
+      document.body.classList.add("dark");
+      const btn = document.querySelector(".toggle-btn");
+      if (btn) btn.textContent = "☀️";
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  // Inicializar
+  function init() {
+    loadTheme();
+    renderProdutos();
+    renderSelect();
+    renderPedido();
+    renderHistorico();
+    atualizarStats();
+    
+    // Produtos de exemplo se estiver vazio
+    if (produtos.length === 0) {
+      produtos = [
+        { id: 1001, nome: "X-Burger", preco: 150, categoria: "Sanduíche" },
+        { id: 1002, nome: "Coca-Cola", preco: 60, categoria: "Bebida" },
+        { id: 1003, nome: "Batata Frita", preco: 80, categoria: "Acompanhamento" },
+      ];
+      saveProdutos();
+      renderProdutos();
+      renderSelect();
+      atualizarStats();
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
